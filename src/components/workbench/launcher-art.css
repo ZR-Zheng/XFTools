@@ -127,7 +127,8 @@
 
 .art-timeline,
 .art-wave,
-.art-chart {
+.art-chart,
+.art-math {
   border: 1px solid rgb(255 255 255 / 92%);
   border-radius: 10px;
   background: linear-gradient(130deg, rgb(255 255 255 / 80%), var(--tile-tint));
@@ -200,7 +201,8 @@
   background: var(--tile-mid);
 }
 
-.art-chart {
+.art-chart,
+.art-math {
   display: grid;
   height: 64px;
   place-items: center;

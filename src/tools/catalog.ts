@@ -17,7 +17,14 @@ export function classifyTool(
   };
 }
 export type ToolInteraction =
-  'text' | 'compare' | 'image' | 'pdf' | 'media' | 'date' | 'chart';
+  | 'text'
+  | 'compare'
+  | 'image'
+  | 'pdf'
+  | 'media'
+  | 'date'
+  | 'chart'
+  | 'drawing';
 export function getToolInteraction(
   route: string,
   category: ToolCategory
@@ -26,6 +33,7 @@ export function getToolInteraction(
   if (/^time\//.test(route)) return 'date';
   if (category === 'pdf') return 'pdf';
   if (category === 'charts') return 'chart';
+  if (category === 'math') return 'drawing';
   if (/^(?:video|audio)\//.test(route) || /audio-converter|^gif\//.test(route))
     return 'media';
   if (/^(?:image|image-generic)\//.test(route)) return 'image';

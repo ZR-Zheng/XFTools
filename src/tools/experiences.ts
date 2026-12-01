@@ -14,6 +14,7 @@ export interface ToolExperience {
     | 'audiomass'
     | 'format-factory'
     | 'line-chart-assistant'
+    | 'math-sketch'
     | 'epoch'
     | 'iloveimg';
 }
@@ -62,6 +63,10 @@ pages['converters/workspace'] = {
 pages['charts/board'] = {
   ...profiles.custom,
   reference: 'line-chart-assistant'
+};
+pages['math/sketch'] = {
+  ...profiles.custom,
+  reference: 'math-sketch'
 };
 export const calculatorModeExperiences: Readonly<
   Record<string, ToolExperience>

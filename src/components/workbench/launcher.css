@@ -210,6 +210,13 @@
   --tile-strong: #438e9e;
 }
 
+.launcher-grid .launcher-card[data-category='math'] {
+  --tile-accent: #2f6e58;
+  --tile-tint: #e0f1e6;
+  --tile-mid: #85c0a5;
+  --tile-strong: #478c70;
+}
+
 .launcher-grid .launcher-card:is(:hover, :focus-within) {
   border-color: var(--tile-mid);
   box-shadow: 0 11px 24px rgb(45 78 131 / 14%);

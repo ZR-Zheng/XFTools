@@ -8,7 +8,7 @@ test('Chinese launcher has one catalog and filters by action', async ({
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('工具箱');
-  await expect(page.locator('.tool-grid .tile-link')).toHaveCount(7);
+  await expect(page.locator('.tool-grid .tile-link')).toHaveCount(8);
   for (const removed of ['图片转 WebP', '批量缩放'])
     await expect(
       page.getByRole('link', { name: removed, exact: true })
@@ -31,7 +31,7 @@ test('Chinese launcher has one catalog and filters by action', async ({
     .poll(() => new URL(page.url()).searchParams.get('q'))
     .toBe('合并PDF');
   await page.getByRole('button', { name: '清除搜索' }).click();
-  await expect(page.locator('.tool-grid .tile-link')).toHaveCount(7);
+  await expect(page.locator('.tool-grid .tile-link')).toHaveCount(8);
   await page
     .getByRole('searchbox', { name: '搜索工具', exact: true })
     .fill('音乐工作台');
@@ -444,7 +444,7 @@ test('Chart artwork shares the same position within its card as other artwork', 
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
     const tiles = page.locator('.launcher-card');
-    await expect(tiles).toHaveCount(7);
+    await expect(tiles).toHaveCount(8);
     const offsets = await tiles.evaluateAll((cards) =>
       cards.map((card) => {
         const { right, top } = card.getBoundingClientRect();

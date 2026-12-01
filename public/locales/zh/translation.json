@@ -38,6 +38,10 @@
       "description": "处理图片的工具——压缩、调整大小、裁剪、转换为 JPG、旋转、删除背景等等。",
       "title": "图像工具"
     },
+    "math": {
+      "description": "绘制几何图形、数轴和其他教学图。",
+      "title": "数学工具"
+    },
     "pdf": {
       "description": "处理 PDF 文件的工具 - 从 PDF 中提取文本、将 PDF 转换为其他格式、操作 PDF 等等。",
       "title": "PDF 工具"
@@ -78,6 +82,11 @@
     "clear": "清除",
     "copyToClipboard": "复制到剪贴板",
     "importFromFile": "从文件导入"
+  },
+  "mathSketch": {
+    "title": "数学画图助手",
+    "description": "绘制小学数学教学图，支持几何图形、数轴、线段图和分数条，并导出 PNG 或 SVG。",
+    "shortDescription": "绘制几何图形、数轴和线段图"
   },
   "pdf": {
     "compressPdf": {

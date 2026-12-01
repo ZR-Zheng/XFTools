@@ -42,6 +42,7 @@ export type ToolCategory =
   | 'pdf'
   | 'audio'
   | 'charts'
+  | 'math'
   | 'converters';
 
 export type ToolRoutePrefix = ToolCategory | 'image';

@@ -9,6 +9,7 @@ const paths: Record<string, string> = {
     'M12 3a9 9 0 1 0 0 18c3 0 1-4 4-4h2c5 0 5-14-6-14Z M7 10h.01 M10 6h.01 M16 7h.01 M6 15h.01',
   grid: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   chart: 'M3 3v17h18 M6 15l4-5 4 3 6-7',
+  shapes: 'M3 20v-7h7v7z M12 5l5 7H7z M21 17a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
   frame: 'M3 8V3h5 M16 3h5v5 M21 16v5h-5 M8 21H3v-5 M8 8h8v8H8z',
   clock: 'M12 8v4l3 2 M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
   date: 'M4 6h16v15H4z M4 10h16 M8 4v4 M16 4v4 M8 14h2 M14 14h2 M8 17h2',
@@ -62,6 +63,7 @@ export const categoryGlyph: Record<string, string> = {
   audio: 'audio',
   time: 'clock',
   charts: 'chart',
+  math: 'shapes',
   converters: 'convert'
 };
 export default function Glyph({

@@ -5,6 +5,7 @@ import { videoTools } from '../pages/tools/video';
 import { audioTools } from 'pages/tools/audio';
 import { convertersTools } from 'pages/tools/converters';
 import { chartBoard } from 'pages/tools/charts/board/meta';
+import { mathSketch } from 'pages/tools/math/sketch/meta';
 import { Entries } from 'type-fest';
 import { timeTools } from '../pages/tools/time';
 import { IconifyIcon } from '@tools/icon';
@@ -19,6 +20,7 @@ const toolCategoriesOrder: ToolCategory[] = [
   'time',
   'audio',
   'charts',
+  'math',
   'gif',
   'converters'
 ];
@@ -29,7 +31,8 @@ export const tools: DefinedTool[] = [
   ...videoTools,
   ...audioTools,
   ...timeTools,
-  chartBoard
+  chartBoard,
+  mathSketch
 ];
 const categoriesConfig: {
   type: ToolCategory;
@@ -84,6 +87,12 @@ const categoriesConfig: {
     icon: 'mdi:chart-line',
     value: 'translation:categories.charts.description',
     title: 'translation:categories.charts.title'
+  },
+  {
+    type: 'math',
+    icon: 'mdi:shape-outline',
+    value: 'translation:categories.math.description',
+    title: 'translation:categories.math.title'
   }
 ];
 const CATEGORIES_USER_TYPES_MAPPINGS: Partial<Record<ToolCategory, UserType>> =

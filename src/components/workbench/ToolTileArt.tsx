@@ -57,6 +57,12 @@ export default function ToolTileArt({ category }: { category: ToolCategory }) {
           <Glyph name="chart" size={48} />
         </span>
       );
+    case 'math':
+      return (
+        <span className="tile-art art-math" aria-hidden="true">
+          <Glyph name="shapes" size={48} />
+        </span>
+      );
     default:
       return null;
   }

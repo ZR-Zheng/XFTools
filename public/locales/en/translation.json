@@ -38,6 +38,10 @@
       "description": "Tools for working with pictures – compress, resize, crop, convert to JPG, rotate, remove background and much more.",
       "title": "Image Tools"
     },
+    "math": {
+      "description": "Draw geometric shapes, number lines and other teaching diagrams.",
+      "title": "Math Tools"
+    },
     "pdf": {
       "description": "Tools for working with PDF files - extract text from PDFs, convert PDFs to other formats, manipulate PDFs, and much more.",
       "title": "PDF Tools"
@@ -65,6 +69,11 @@
     "title": "Chart Board",
     "description": "Create and annotate charts, import tabular data and export PNG or SVG.",
     "shortDescription": "Draw charts, edit data and export images"
+  },
+  "mathSketch": {
+    "title": "MathSketch",
+    "description": "Draw diagrams for primary school math, including geometric shapes, number lines, segment diagrams and fraction bars. Export as PNG or SVG.",
+    "shortDescription": "Draw geometric shapes, number lines and segment diagrams"
   },
   "hero": {
     "brand": "XFTools",
