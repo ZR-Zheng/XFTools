@@ -6,6 +6,8 @@ import {
   type BackgroundResult
 } from './background-task';
 import ImageTaskStatus from './ImageTaskStatus';
+import ImageCutoutDialog from './ImageCutoutDialog';
+import type { CutoutAdjustments } from './cutout-mask';
 import { decodeImage } from './render-image';
 import { snapshotFile, type ImageSnapshot } from './snapshot';
 import type { ImageSource } from './session';
@@ -27,12 +29,18 @@ export default function ImageBackgroundPanel({
   onApply: (comparison: ImageComparison) => void;
 }) {
   const [mode, setMode] = useState<BackgroundMode>('auto');
+  const [editing, setEditing] = useState<ImageSnapshot | null>(null);
+  const [refined, setRefined] = useState<
+    (ImageComparison & { adjustments: CutoutAdjustments }) | null
+  >(null);
   const task = useImageTask<{
     image: ImageSource;
+    input: File;
     method: BackgroundResult['method'];
   }>(snapshot);
   const start = () => {
     if (!snapshot) return;
+    setRefined(null);
     onPreview(null);
     void task.run(async (job) => {
       const input = await snapshotFile(snapshot, job.signal);
@@ -40,18 +48,22 @@ export default function ImageBackgroundPanel({
       const result = await decodeImage(file);
       job.signal?.throwIfAborted();
       onPreview({ snapshot, result });
-      return { image: result, method };
+      return { image: result, method, input };
     });
   };
+  const currentRefinement = refined?.snapshot === snapshot ? refined : null;
   const comparison =
-    snapshot && task.result ? { snapshot, result: task.result.image } : null;
+    currentRefinement ??
+    (snapshot && task.result ? { snapshot, result: task.result.image } : null);
   return (
     <div className="iw-settings iw-task-panel">
       <h2>去背景</h2>
       <p className="iw-task-hint">
-        {snapshot
-          ? '自动抠图使用 U²-NetP 识别主体，图片在浏览器内处理。纯色去底适合同色背景。'
-          : '打开图片后即可去除背景。'}
+        {!snapshot
+          ? '打开图片后即可去除背景。'
+          : mode === 'auto'
+            ? '适合人物、商品等主体明确的图片。'
+            : '适合背景颜色一致、主体与底色有明显区别的图片。'}
       </p>
       <label className="iw-field">
         处理方式
@@ -61,6 +73,7 @@ export default function ImageBackgroundPanel({
           onChange={(event) => {
             setMode(event.target.value as BackgroundMode);
             task.cancel();
+            setRefined(null);
             onPreview(null);
           }}
         >
@@ -70,7 +83,7 @@ export default function ImageBackgroundPanel({
       </label>
       <button
         type="button"
-        className="iw-primary"
+        className={comparison ? undefined : 'iw-primary'}
         disabled={!snapshot || disabled || task.running}
         onClick={start}
       >
@@ -88,40 +101,64 @@ export default function ImageBackgroundPanel({
         </p>
       )}
       {comparison && (
-        <>
-          <div className="iw-task-actions" role="group" aria-label="去背景对比">
-            <button
-              type="button"
-              aria-pressed={!comparing}
-              onClick={() => onPreview(null)}
-            >
-              处理前
-            </button>
-            <button
-              type="button"
-              aria-pressed={comparing}
-              onClick={() => onPreview(comparison)}
-            >
-              去背景结果
-            </button>
-          </div>
-          <div className="iw-task-actions">
-            <button
-              type="button"
-              onClick={() => downloadFile(comparison.result.file)}
-            >
-              下载透明 PNG
-            </button>
-            <button
-              type="button"
-              className="iw-primary"
-              disabled={disabled}
-              onClick={() => onApply(comparison)}
-            >
-              应用到画布
-            </button>
-          </div>
-        </>
+        <div className="iw-task-actions" role="group" aria-label="去背景对比">
+          <button
+            type="button"
+            aria-pressed={!comparing}
+            onClick={() => onPreview(null)}
+          >
+            处理前
+          </button>
+          <button
+            type="button"
+            aria-pressed={comparing}
+            onClick={() => onPreview(comparison)}
+          >
+            去背景结果
+          </button>
+        </div>
+      )}
+      {snapshot && (
+        <button
+          type="button"
+          disabled={disabled || task.running}
+          onClick={() => setEditing(snapshot)}
+        >
+          {comparison ? '修整边缘' : '手动抠图'}
+        </button>
+      )}
+      {comparison && (
+        <div className="iw-task-actions">
+          <button
+            type="button"
+            className="iw-primary"
+            onClick={() => downloadFile(comparison.result.file)}
+          >
+            下载透明 PNG
+          </button>
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() => onApply(comparison)}
+          >
+            应用到画布
+          </button>
+        </div>
+      )}
+      {snapshot && editing === snapshot && (
+        <ImageCutoutDialog
+          snapshot={snapshot}
+          input={task.result?.input}
+          initial={task.result?.image}
+          adjustments={currentRefinement?.adjustments}
+          onClose={() => setEditing(null)}
+          onConfirm={(result, adjustments) => {
+            const next = { snapshot, result };
+            setRefined({ ...next, adjustments });
+            onPreview(next);
+            setEditing(null);
+          }}
+        />
       )}
     </div>
   );

@@ -1,29 +1,39 @@
-import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react';
+import {
+  lazy,
+  Suspense,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode
+} from 'react';
 import Glyph from '@components/workbench/Glyph';
 import type { DraftEdit, Edit, ImageSource, Rect, Size } from './session';
 
 const ImageCanvasSurface = lazy(() => import('./ImageCanvasSurface'));
 
 const zoomLevels = [25, 50, 75, 100, 150, 200, 300, 400] as const;
+const noEdits: readonly Edit[] = [];
 
 export default function ImageCanvas({
   source,
-  edits,
-  draft,
+  edits = noEdits,
+  draft = null,
   size,
   loading,
   onOpen,
   onCrop,
-  onError
+  onError,
+  renderSurface
 }: {
   source: ImageSource | null;
-  edits: readonly Edit[];
-  draft: DraftEdit | null;
+  edits?: readonly Edit[];
+  draft?: DraftEdit | null;
   size: Size | null;
   loading: boolean;
-  onOpen: () => void;
-  onCrop: (rect: Rect) => void;
+  onOpen?: () => void;
+  onCrop?: (rect: Rect) => void;
   onError: (message: string) => void;
+  renderSurface?: (displaySize: Size) => ReactNode;
 }) {
   const stage = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState<Size>({ width: 0, height: 0 });
@@ -128,16 +138,20 @@ export default function ImageCanvas({
                 </span>
               }
             >
-              <ImageCanvasSurface
-                source={source}
-                edits={edits}
-                draft={draft}
-                size={size}
-                width={width}
-                height={height}
-                onCrop={onCrop}
-                onError={onError}
-              />
+              {renderSurface ? (
+                renderSurface({ width, height })
+              ) : (
+                <ImageCanvasSurface
+                  source={source}
+                  edits={edits}
+                  draft={draft}
+                  size={size}
+                  width={width}
+                  height={height}
+                  onCrop={onCrop}
+                  onError={onError}
+                />
+              )}
             </Suspense>
           </div>
         ) : (

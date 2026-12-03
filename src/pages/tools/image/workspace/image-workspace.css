@@ -525,6 +525,88 @@
   background: rgb(20 40 80 / 50%);
 }
 
+.iw-cutout-dialog {
+  width: min(1040px, calc(100vw - 24px));
+  height: min(740px, calc(100dvh - 24px));
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--iw-line);
+  border-radius: 12px;
+  color: var(--iw-ink);
+  background: var(--iw-panel);
+}
+
+.iw-cutout-dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.iw-cutout-dialog::backdrop {
+  background: rgb(20 40 80 / 50%);
+}
+
+.iw-cutout-heading,
+.iw-cutout-footer {
+  padding: 8px 12px;
+  background: var(--workspace-glass);
+}
+
+.iw-cutout-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--iw-line);
+}
+
+.iw-cutout-heading h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.iw-cutout-footer {
+  grid-row: 3;
+  border-top: 1px solid var(--iw-line);
+}
+
+.iw-cutout-loading {
+  align-self: center;
+  justify-self: center;
+  color: var(--iw-muted);
+}
+
+.iw-cutout-dialog .iw-cutout-layout {
+  grid-template-columns: minmax(0, 1fr) 234px;
+}
+
+.iw-cutout-surface {
+  position: relative;
+}
+
+.image-workbench .iw-cutout-surface[data-backdrop='white'] {
+  background: #fff;
+}
+
+.image-workbench .iw-cutout-surface[data-backdrop='black'] {
+  background: #16191e;
+}
+
+.iw-cutout-surface[data-brush] canvas {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.iw-brush-cursor {
+  position: absolute;
+  z-index: 1;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 1px #182b4a;
+  pointer-events: none;
+}
+
 .iw-dialog-heading {
   display: flex;
   align-items: flex-start;
@@ -548,6 +630,23 @@
 }
 
 @media (max-width: 720px) {
+  .iw-cutout-dialog {
+    width: calc(100vw - 12px);
+    height: calc(100dvh - 12px);
+  }
+  .iw-cutout-dialog .iw-cutout-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .iw-cutout-dialog .iw-sidebar {
+    max-height: 35dvh;
+  }
+  .iw-cutout-dialog .iw-sidebar fieldset {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 8px;
+  }
+  .iw-cutout-dialog .iw-sidebar fieldset > :not(.iw-slider) {
+    grid-column: 1 / -1;
+  }
   .iw-toolbar {
     gap: 6px;
     padding: 6px 8px;

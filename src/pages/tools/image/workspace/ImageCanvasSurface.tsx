@@ -33,7 +33,7 @@ export default function ImageCanvasSurface({
   size: Size;
   width: number;
   height: number;
-  onCrop: (rect: Rect) => void;
+  onCrop?: (rect: Rect) => void;
   onError: (message: string) => void;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -133,7 +133,7 @@ export default function ImageCanvasSurface({
           )
         );
         const side = Math.min(cropWidth, cropHeight);
-        onCrop({
+        onCrop?.({
           x,
           y,
           width: crop.circle ? side : cropWidth,

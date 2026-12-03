@@ -22,7 +22,7 @@ test('Every registered tool opens at desktop and mobile widths', async ({
     '/charts/board': '统计图画板',
     '/converters/workspace': '文件转换器',
     '/image/workspace': '图片编辑器',
-    '/math/sketch': '数学画图助手',
+    '/math/sketch': '数学画板',
     '/pdf/workspace': 'PDF 编辑器',
     '/time/calculator': '计算器',
     '/video/workspace': '视频编辑器'

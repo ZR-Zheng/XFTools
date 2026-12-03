@@ -110,6 +110,7 @@ export default function ImageWorkspace({ title }: ToolComponentProps) {
     [source, finalSize, invalid, loading, currentEdit, edits]
   );
   const comparing = tab === 'background' && comparison?.snapshot === snapshot;
+  const exportSource = comparing ? comparison.result : source;
   const cropActive = tab === 'edit' && tool === 'crop';
   const canvasSize = cropActive ? size : finalSize;
   const canUndo = !busy && (dirty || edits.length > 0);
@@ -171,9 +172,13 @@ export default function ImageWorkspace({ title }: ToolComponentProps) {
     if (next === 'batch') setBatchVisited(true);
   };
   const save = async (options: ExportOptions) => {
-    if (!source || busy || invalid) return;
+    if (!exportSource || busy || invalid) return;
     const id = generation.current;
-    const recipe = currentEdit ? [...edits, currentEdit] : edits;
+    const recipe = comparing
+      ? noEdits
+      : currentEdit
+        ? [...edits, currentEdit]
+        : edits;
     setExporting(true);
     setExportError('');
     try {
@@ -182,10 +187,10 @@ export default function ImageWorkspace({ title }: ToolComponentProps) {
       );
       if (generation.current !== id) return;
       const { exportImage } = await import('./render-image');
-      const file = await exportImage(source, recipe, options);
+      const file = await exportImage(exportSource, recipe, options);
       if (generation.current !== id) return;
       downloadFile(file);
-      dispatch({ type: 'apply' });
+      if (!comparing) dispatch({ type: 'apply' });
       setExportOpen(false);
     } catch (failure) {
       if (generation.current === id)
@@ -415,12 +420,17 @@ export default function ImageWorkspace({ title }: ToolComponentProps) {
           ))}
         </aside>
       </div>
-      {exportOpen && source && finalSize && (
+      {exportOpen && exportSource && finalSize && (
         <Suspense fallback={null}>
           <ImageExportDialog
-            filename={`${source.file.name.replace(/\.[^.]+$/, '')}-edited`}
+            filename={
+              exportSource.file.name.replace(/\.[^.]+$/, '') +
+              (comparing ? '' : '-edited')
+            }
             size={finalSize}
-            vector={canExportSvg(source, snapshot?.edits ?? edits)}
+            vector={
+              !comparing && canExportSvg(exportSource, snapshot?.edits ?? edits)
+            }
             saving={exporting}
             error={exportError}
             onClose={() => setExportOpen(false)}

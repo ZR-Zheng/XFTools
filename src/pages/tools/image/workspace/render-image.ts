@@ -67,6 +67,18 @@ export function releaseFrame(frame: Frame) {
   }
 }
 
+export function previewSize({ width, height }: Size): Size {
+  const ratio = Math.min(
+    1,
+    1600 / Math.max(width, height),
+    Math.sqrt(1_600_000 / (width * height))
+  );
+  return {
+    width: Math.max(1, Math.round(width * ratio)),
+    height: Math.max(1, Math.round(height * ratio))
+  };
+}
+
 function canvasContext(
   canvas: HTMLCanvasElement,
   size: Size,
@@ -75,15 +87,9 @@ function canvasContext(
 ) {
   if (!preview && !isCanvasSize(size))
     throw new Error('图片超过画布处理上限，请先裁剪或缩小图片。');
-  const ratio = preview
-    ? Math.min(
-        1,
-        1600 / Math.max(size.width, size.height),
-        Math.sqrt(1_600_000 / (size.width * size.height))
-      )
-    : 1;
-  canvas.width = Math.max(1, Math.round(size.width * ratio));
-  canvas.height = Math.max(1, Math.round(size.height * ratio));
+  const raster = preview ? previewSize(size) : size;
+  canvas.width = raster.width;
+  canvas.height = raster.height;
   const ctx = canvas.getContext('2d', { willReadFrequently: readPixels });
   if (!ctx) throw new Error('无法创建图片画布。');
   ctx.imageSmoothingQuality = 'high';

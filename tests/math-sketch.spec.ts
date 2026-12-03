@@ -6,9 +6,9 @@ test('MathSketch opens from search and restores and exports a drawing', async ({
   context
 }) => {
   await page.goto('/');
-  await page.getByRole('searchbox', { name: '搜索工具' }).fill('数轴');
+  await page.getByRole('searchbox', { name: '搜索工具' }).fill('数学画板');
   const launch = page.getByRole('link', {
-    name: '数学画图助手 · 在新标签页打开'
+    name: '数学画板 · 在新标签页打开'
   });
   const [tab] = await Promise.all([
     context.waitForEvent('page'),
@@ -16,10 +16,10 @@ test('MathSketch opens from search and restores and exports a drawing', async ({
   ]);
   await expect(tab).toHaveURL(/\/math\/sketch$/);
 
-  const iframe = tab.locator('iframe[title="数学画图助手"]');
+  const iframe = tab.locator('iframe[title="数学画板"]');
   await expect(iframe).toHaveAttribute('src', /\/math-sketch\/index\.html$/);
   const frame = iframe.contentFrame();
-  const heading = frame.getByRole('heading', { name: '数学画图助手' });
+  const heading = frame.getByRole('heading', { name: '数学画板' });
   await expect(heading).toBeVisible();
   await frame.getByRole('button', { name: '矩形', exact: true }).click();
   await frame.getByLabel('空白绘图画布').press('Enter');
@@ -51,8 +51,8 @@ test('MathSketch reloads a replacement build with a new editor bundle', async ({
   page
 }) => {
   await page.goto('/math/sketch');
-  const frame = page.frameLocator('iframe[title="数学画图助手"]');
-  const heading = frame.getByRole('heading', { name: '数学画图助手' });
+  const frame = page.frameLocator('iframe[title="数学画板"]');
+  const heading = frame.getByRole('heading', { name: '数学画板' });
   await expect(heading).toBeVisible();
 
   const originalEntry = await readFile('public/math-sketch/index.html', 'utf8');

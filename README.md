@@ -1,6 +1,6 @@
 # XFTools
 
-XFTools 是一套可自行部署的简体中文浏览器工具，提供图片、PDF、音视频编辑，以及批量格式转换、计算器、统计图画板和数学画图助手。文件在浏览器中处理。FFmpeg、PDFium 和自动抠图模型等资源会在使用对应功能时从站点按需加载，处理大文件时的速度和容量取决于设备性能与可用内存。
+XFTools 是一套可自行部署的简体中文浏览器工具，提供图片、PDF、音视频编辑，以及批量格式转换、计算器、统计图画板和数学画板。文件在浏览器中处理。FFmpeg、PDFium 和自动抠图模型等资源会在使用对应功能时从站点按需加载，处理大文件时的速度和容量取决于设备性能与可用内存。
 
 ![XFTools 工具箱首页，包含搜索栏和七个工具入口](docs/images/workspace.png)
 
@@ -18,7 +18,7 @@ XFTools 是一套可自行部署的简体中文浏览器工具，提供图片、
 | 计算器 | `/time/calculator` | 普通和科学计算、日期差、日期推算、年龄和工作日计算，以及时长加减和批量换算、Unix 与 Discord 时间戳和 Cron 表达式解析。 |
 | 数字大写 | `/time/calculator?view=number-words` | 将数字转为中文和英文大写，支持负数、小数和千分位，也可从科学计算结果直接转换。支票金额支持港元中英文写法、人民币中文写法和美元英文写法。 |
 | 统计图画板 | `/charts/board` | 导入 CSV 或 TSV，绘制折线图、柱状图、饼图和象形图，导出 PNG 或 SVG。 |
-| 数学画图助手 | `/math/sketch` | 绘制几何图形、数轴、线段图和分数条，支持教学模板及 PNG、SVG 导出。 |
+| 数学画板 | `/math/sketch` | 绘制几何图形、数轴、线段图和分数条，支持教学模板及 PNG、SVG 导出。 |
 
 文件转换器会按输出格式显示高级选项，例如视频截取区间、分辨率和帧率，图片质量和透明区域填充，以及 PDF 页码范围、页面渲染倍率和 EPUB 元数据。旧版独立工具链接仍可打开对应模式。 [工具交互与保存说明](docs/tool-interactions.md)
 
@@ -64,12 +64,12 @@ docker run -d --name xftools --restart unless-stopped -p 8080:80 xftools
 
 将 `LineChartAssistant/dist/` 的构建产物整体替换到 `public/line-chart-assistant/` 后重新构建 XFTools。若直接更新已部署站点，将同一批构建产物替换到站点的 `line-chart-assistant/` 目录。`index.html` 与 `assets/` 应一起发布，XFTools 会适配画板默认构建使用的 `/assets/` 入口路径。
 
-### 更新数学画图助手
+### 更新数学画板
 
 - 更新仓库时，将 `MathSketch/dist/` 的内容整体替换到 `public/math-sketch/`，然后重新构建 XFTools。
 - 直接更新已部署站点时，将同一批构建产物整体替换到站点的 `math-sketch/` 目录，无需重新构建 XFTools。
 
-`index.html`、`render-preview.html` 和 `assets/` 应一起发布。MathSketch 构建使用相对资源路径，`/math/sketch` 会读取 `math-sketch/index.html` 中的最新资源文件名。
+请随整套构建一同发布编辑器、预览页、图标和素材目录。MathSketch 构建使用相对资源路径，`/math/sketch` 会读取 `math-sketch/index.html` 中的最新资源文件名。
 
 ## 许可证
 

@@ -84,7 +84,7 @@
     "importFromFile": "从文件导入"
   },
   "mathSketch": {
-    "title": "数学画图助手",
+    "title": "数学画板",
     "description": "绘制小学数学教学图，支持几何图形、数轴、线段图和分数条，并导出 PNG 或 SVG。",
     "shortDescription": "绘制几何图形、数轴和线段图"
   },

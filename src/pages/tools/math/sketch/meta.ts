@@ -9,6 +9,7 @@ export const mathSketch = defineTool('math', {
   component: lazy(() => import('./index')),
   keywords: [
     'MathSketch',
+    '数学画图助手',
     '数学绘图',
     '教学绘图',
     '几何',

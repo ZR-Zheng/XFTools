@@ -549,3 +549,85 @@ test('background removal falls back when the model is unavailable and exports an
   await expect(page.getByRole('alert')).toContainText('没有足够一致的底色');
   await expect(page.getByRole('button', { name: '应用到画布' })).toHaveCount(0);
 });
+
+test('cutout refinement preserves source alpha and exports the visible result', async ({
+  page
+}) => {
+  const original = new Jimp({ width: 100, height: 80, color: 0xffffffff });
+  original.scan(30, 25, 40, 30, (_x, _y, index) => {
+    original.bitmap.data.set([220, 40, 20, 255], index);
+  });
+  original.scan(6, 6, 11, 11, (_x, _y, index) => {
+    original.bitmap.data[index + 3] = 128;
+  });
+  await page.goto('/image-generic/remove-background');
+  await page.getByLabel('选择图片文件').setInputFiles({
+    name: 'product.png',
+    mimeType: 'image/png',
+    buffer: await original.getBuffer('image/png')
+  });
+
+  const dialog = page.getByRole('dialog', { name: '修整抠图' });
+  const canvas = dialog.getByRole('img', { name: '抠图画布' });
+  const alphaAt = (x: number, y: number) =>
+    canvas.evaluate(
+      (node: HTMLCanvasElement, [left, top]) =>
+        node.getContext('2d')!.getImageData(left, top, 1, 1).data[3],
+      [x, y]
+    );
+  await page.getByRole('button', { name: '手动抠图' }).click();
+  await expect.poll(() => alphaAt(50, 40)).toBe(255);
+  await canvas.click({ position: { x: 50, y: 40 } });
+  await expect.poll(() => alphaAt(50, 40)).toBe(0);
+  await dialog.getByRole('button', { name: '取消', exact: true }).click();
+  await expect(page.getByRole('button', { name: '去背景结果' })).toHaveCount(0);
+
+  await page.getByLabel('处理方式').selectOption('color');
+  await page.getByRole('button', { name: '开始去背景' }).click();
+  await page.getByRole('button', { name: '修整边缘' }).click();
+  await expect.poll(() => alphaAt(11, 11)).toBe(0);
+  await dialog.getByLabel('预览底色').selectOption('black');
+  await dialog.getByLabel('画布缩放').selectOption('200');
+  await dialog.getByRole('button', { name: '恢复', exact: true }).click();
+  await canvas.click({ position: { x: 22, y: 22 } });
+  await expect.poll(() => alphaAt(11, 11)).toBe(128);
+  await dialog.getByRole('button', { name: '撤销画笔' }).click();
+  await expect.poll(() => alphaAt(11, 11)).toBe(0);
+  await dialog.getByRole('button', { name: '重做画笔' }).click();
+  await expect.poll(() => alphaAt(11, 11)).toBe(128);
+
+  await dialog.getByRole('button', { name: '擦除', exact: true }).click();
+  const bounds = (await canvas.boundingBox())!;
+  await page.mouse.move(bounds.x + 90, bounds.y + 80);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + 120, bounds.y + 80, { steps: 4 });
+  await page.mouse.up();
+  await expect.poll(() => alphaAt(52, 40)).toBe(0);
+  await dialog.getByRole('button', { name: '查看原图' }).click();
+  await expect.poll(() => alphaAt(52, 40)).toBe(255);
+  await dialog.getByRole('button', { name: '查看原图' }).click();
+  await expect.poll(() => alphaAt(52, 40)).toBe(0);
+
+  const feather = dialog.getByRole('slider', { name: '边缘羽化' });
+  await feather.press('ArrowRight');
+  await feather.press('ArrowRight');
+  await expect.poll(() => alphaAt(29, 32)).toBeGreaterThan(0);
+  await page.setViewportSize({ width: 375, height: 812 });
+  const mobile = (await dialog.boundingBox())!;
+  expect(mobile.x + mobile.width).toBeLessThanOrEqual(375);
+  await dialog.getByRole('button', { name: '确认修整' }).click();
+  await expect(dialog).toBeHidden();
+  const exported = await Jimp.read(await downloadImage(page, 'png'));
+  expect([exported.width, exported.height]).toEqual([100, 80]);
+  expect(exported.getPixelColor(11, 11) & 255).toBe(128);
+  expect(exported.getPixelColor(52, 40) & 255).toBeLessThan(8);
+  expect(exported.getPixelColor(29, 32) & 255).toBeGreaterThan(0);
+  expect(exported.getPixelColor(0, 79) & 255).toBe(0);
+
+  await page.getByRole('button', { name: '修整边缘' }).click();
+  await expect(feather).toHaveValue('2');
+  await feather.press('Home');
+  await expect.poll(() => alphaAt(29, 32)).toBe(0);
+  await expect.poll(() => alphaAt(52, 40)).toBe(0);
+  await dialog.getByRole('button', { name: '取消', exact: true }).click();
+});
