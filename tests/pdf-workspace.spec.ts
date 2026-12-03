@@ -2,12 +2,16 @@ import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { Jimp } from 'jimp';
 import {
+  concatTransformationMatrix,
   degrees,
+  drawObject,
   PDFDict,
   PDFDocument,
   PDFHexString,
   PDFName,
-  PDFRawStream
+  PDFRawStream,
+  popGraphicsState,
+  pushGraphicsState
 } from 'pdf-lib';
 import JSZip from 'jszip';
 
@@ -40,6 +44,51 @@ async function place(page: Page, kind: string, x: number, y: number) {
     .locator('.pdf-reader-sheet[aria-label="输出页 1"] .pdf-place-target')
     .click({ position: { x, y } });
 }
+
+test('PDF preview renders CCITT fax image pixels with the bundled decoder', async ({
+  page
+}) => {
+  const pdf = await PDFDocument.create();
+  const sheet = pdf.addPage([200, 200]);
+  // Eight Group 3 rows, each with a white run of 0 and a black run of 8.
+  const faxBits = '00110101000101'.repeat(8);
+  const fax = Uint8Array.from(faxBits.match(/.{8}/g)!, (byte) =>
+    Number.parseInt(byte, 2)
+  );
+  const image = pdf.context.stream(fax, {
+    Type: 'XObject',
+    Subtype: 'Image',
+    Width: 8,
+    Height: 8,
+    BitsPerComponent: 1,
+    ColorSpace: 'DeviceGray',
+    Filter: 'CCITTFaxDecode',
+    DecodeParms: { K: 0, Columns: 8, Rows: 8, EndOfBlock: false }
+  });
+  const name = sheet.node.newXObject('Fax', pdf.context.register(image));
+  sheet.pushOperators(
+    pushGraphicsState(),
+    concatTransformationMatrix(100, 0, 0, 100, 50, 50),
+    drawObject(name),
+    popGraphicsState()
+  );
+
+  await page.goto('/pdf/workspace');
+  const decoder = page.waitForResponse(/\/jbig2(?:-[^/]+)?\.wasm$/);
+  await upload(page, pdf, 'fax.pdf');
+  const canvas = page.locator('.pdf-reader-sheet canvas').first();
+  await expect(canvas).toBeVisible();
+  expect((await decoder).ok()).toBe(true);
+  const [inside, outside] = await canvas.evaluate((node: HTMLCanvasElement) => {
+    const ctx = node.getContext('2d')!;
+    return [
+      Array.from(ctx.getImageData(node.width / 2, node.height / 2, 1, 1).data),
+      Array.from(ctx.getImageData(10, 10, 1, 1).data)
+    ];
+  });
+  expect(inside).toEqual([0, 0, 0, 255]);
+  expect(outside).toEqual([255, 255, 255, 255]);
+});
 
 test('PDF annotations and new editable forms follow a rotated cropped page through reordering and duplication', async ({
   page

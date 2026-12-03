@@ -5,18 +5,25 @@ import {
 } from 'pdfjs-dist';
 import type { DocumentInitParameters } from 'pdfjs-dist/types/src/display/api';
 import pdfjsWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import jbig2CcittDecoder from 'pdfjs-dist/wasm/jbig2.wasm?url';
 import jpeg2000Decoder from 'pdfjs-dist/wasm/openjpeg.wasm?url';
 import { parsePageRanges } from '../split-pdf/service';
 import type { PdfJob } from './task';
 
 GlobalWorkerOptions.workerSrc = pdfjsWorker;
 
+const imageDecoders = new Map([
+  // PDF.js uses this decoder for CCITT Fax scans as well as JBIG2 images.
+  ['jbig2.wasm', jbig2CcittDecoder],
+  ['openjpeg.wasm', jpeg2000Decoder]
+]);
+
 class PdfCodecData {
   async fetch({ kind, filename }: { kind: string; filename: string }) {
-    if (kind !== 'wasmUrl' || filename !== 'openjpeg.wasm')
-      throw new Error('无法加载 PDF 资源。');
-    const response = await fetch(jpeg2000Decoder);
-    if (!response.ok) throw new Error('无法加载 JPEG 2000 解码器。');
+    const url = kind === 'wasmUrl' ? imageDecoders.get(filename) : undefined;
+    if (!url) throw new Error('无法加载 PDF 资源。');
+    const response = await fetch(url);
+    if (!response.ok) throw new Error('无法加载 PDF 图像解码器。');
     return new Uint8Array(await response.arrayBuffer());
   }
 }
